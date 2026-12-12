@@ -16,3 +16,9 @@ coverage/
 *.tmp
 math-plotter-full.zip
 mathgraph-studio-full.zip
+
+# Local Claude Code settings (preview launch config)
+.claude/
+
+# GitHub workflows (kept local)
+.github/
