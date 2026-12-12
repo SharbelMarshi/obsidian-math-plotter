@@ -1,6 +1,6 @@
 {
 	"name": "math-plotter",
-	"version": "0.1.5",
+	"version": "1.0.0",
 	"description": "GUI-first function plotting for Obsidian",
 	"main": "main.js",
 	"scripts": {
