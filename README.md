@@ -9,7 +9,7 @@ After installing, enable it under **Settings → Community plugins → Math Plot
 These SVGs were exported from Math Plotter:
 |                                      |                                      |                                      |
 | :----------------------------------: | :----------------------------------: | :----------------------------------: |
-| ![2D sine wave](samples/sin.svg)     | ![PDE](samples/PDE.svg)              | ![3D Surface](samples/3DSurface.svg) |
+| ![2D sine wave](samples/sin.svg)     | ![PDE](samples/PDE.svg)              | ![3D Surface](samples/3dSurface.svg) |
 | $\sin(x)$                            | PDE solution                         | $z=\sin(x)\cos(y)$                   |
 | ![2D Complex](samples/complex2d.svg) | ![3D Complex](samples/complex3d.svg) | ![2 cubes](samples/2cubesML.svg)     |
 | 2D Complex function                  | 3D Complex function                  | 2 Cubes of Data                      |
