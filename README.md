@@ -1,31 +1,33 @@
 # Math Plotter
 
-Insert mathematical graphs into Obsidian notes through a form. You type normal math (`sin^2(x)`, `x^2+y^2`) and the plugin takes care of the rest — no TikZ, PGFPlots, or Octave syntax to learn. Each graph is stored as a small JSON block in the note and rendered as an SVG in Reading View.
+Insert mathematical graphs into Obsidian notes through a form, type Latex math syntax, as an example $\sin^2(x)$, $x^2+y^2$ and the plugin takes care of the rest. Each graph is stored as a small JSON block in the note and rendered as an SVG in Reading View.
 
 After installing, enable it under **Settings → Community plugins → Math Plotter** and reload Obsidian.
 
 ## Sample output
 
 These SVGs were exported from Math Plotter:
-
-| | | |
-|:---:|:---:|:---:|
-| ![2D sine wave](samples/sinious.svg) | ![Function with point](samples/FunctionGraphwithpoint.svg) | ![Fourier-style wave](samples/fourier.svg) |
-| 2D function | 2D function + labeled point | Oscillating 2D plot |
-| ![3D curved surface](samples/curved.svg) | ![PDE heat surface](samples/heateuqation.svg) | ![PDE colored surface](samples/PDE.svg) |
-| 3D surface (heat colormap) | Heat-equation style surface | PDE solution surface |
-| ![PDE surface variant](samples/PDE2.svg) | ![PDE wireframe](samples/blackPDE.svg) | |
-| Another 3D PDE plot | Wireframe 3D surface | |
-
+|                                      |                                      |                                      |
+| :----------------------------------: | :----------------------------------: | :----------------------------------: |
+| ![2D sine wave](samples/sin.svg)     | ![PDE](samples/PDE.svg)              | ![3D Surface](samples/3DSurface.svg) |
+| $\sin(x)$                            | PDE solution                         | $z=\sin(x)\cos(y)$                   |
+| ![2D Complex](samples/complex2d.svg) | ![3D Complex](samples/complex3d.svg) | ![2 cubes](samples/2cubesML.svg)     |
+| 2D Complex function                  | 3D Complex function                  | 2 Cubes of Data                      |
+                                                                
 Backgrounds are transparent, so graphs sit directly on the note.
 
-## What's new
+## The Graph form
+![Modal](samples/modal.png)
 
-- **TikZ-style figures.** Graphs now look like hand-written TikZ: Computer Modern type, stealth-arrow axes that run past the data, labels at the arrow tips, small ticks, π-multiples on the axis when a range uses `pi`, and very thick curves. Grids are off by default (turn them on in Appearance). **Dashed lines at x = / y =** adds gray guide lines, like `\draw[dashed,gray]`.
+## A simple graph form which contains: 
+
+- **TikZ-style figures.**
+- **Dashed lines at x = / y =** adds gray guide lines.
 - **Panels below, left or right.** Each expression after the first has a placement menu: *Same axes*, *Below*, *Right* or *Left*. Panels line up into one figure, so you can stack signals with shared x-axes or put a 2D curve next to a 3D surface.
-- **Implicit 3D surfaces.** `x^3 + y^3 + z^3 = 1`, `x^2 + y^2 + z^2 = 4` or a torus are drawn as shaded surfaces (marching tetrahedra).
+- **Implicit 3D surfaces.** `x^3 + y^3 + z^3 = 1`, `x^2 + y^2 + z^2 = 4` or a torus are drawn as shaded surfaces.
 - **Complex functions in 3D.** Each complex row has its own view menu: *2D colour plot* (domain colouring) or a 3D surface of |f|, Re f or Im f, coloured by the argument. Put a 2D plot and a 3D surface side by side by placing the second one *Right* or *Below*.
-- **Colour cubes.** `E(x,y,z) = \sin(x)\cos(y) + z/5` paints the field on the three visible faces of its box, with a colour bar (jet by default), like MATLAB's slice plots. For measured data, click **+ Data file…** under the expressions and pick a CSV from your vault (columns x, y, z, value). Each file you add becomes another cube to the right; change a row's placement to *Below* to start a new row of cubes. Gridded data is interpolated and scattered data uses the nearest sample. You can set the colour range (values beyond it saturate) and the colour bar label, e.g. `$E\,(cm^2/s^2)$`. Place several cubes below or beside each other for a figure grid.
+- **Colour cubes.** `E(x,y,z) = \sin(x)\cos(y) + z/5` paints the field on the three visible faces of its box, with a colour bar (jet by default), like MATLAB's slice plots.
+- **Data file** - click "data file" under the expressions and pick a CSV from your vault (columns x, y, z, value). Each file you add becomes another cube to the right; change a row's placement to *Below* to start a new row of cubes. Gridded data is interpolated and scattered data uses the nearest sample. You can set the colour range (values beyond it saturate) and the colour bar label, e.g. `$E\,(cm^2/s^2)$`. Place several cubes below or beside each other for a figure grid.
 - **ODE and PDE: equation + solution.** Pick the **ODE** or **PDE** tab, type the equation (`y'' + \omega^2 y = 0`, `u_t = k u_{xx}`), then the solution. Math Plotter checks the solution against the equation numerically and tells you if it doesn't satisfy it. Free constants become sliders. ODEs can show their direction field. PDE solutions u(x, t) plot as a surface over (x, t) or as snapshots at chosen times.
 
 - **One field, automatic detection.** Type any expression and Math Plotter works out what it is: `sin(x)` is a function, `x^2 + y^2 = 9` an implicit curve, `y < 2x + 1` a shaded region, `r = 1 + \cos(\theta)` a polar curve, `(\cos t, \sin t)` a parametric curve, `z = x y` a surface. Every other letter becomes a **parameter with a slider**.
@@ -65,19 +67,10 @@ Math Plotter doesn't symbolically solve ODEs or PDEs. You give the equation and 
 
 ## Inserting a graph
 
-Three ways to get one into a note:
+Two ways to get one into a note:
 
 - click the line-chart ribbon icon (**Insert Function Plot**),
 - run **Insert Function Plot** from the command palette,
-- or just type an empty fenced code block:
-
-````text
-```graph
-
-```
-````
-
-An inline builder appears in the note: a single expression field that shows the typeset equation and its detected type as you type. **More options** opens the full builder. It has an expression list (Enter adds a row), parameter sliders, and collapsible Window, Points, Appearance and Size sections, with a live preview on the right.
 
 ## Working with a rendered graph
 
@@ -107,7 +100,7 @@ pi / π
 2sin(x)
 ```
 
-LaTeX works too — pasted from a note or typed directly:
+LaTeX works too- pasted from a note or typed directly:
 
 ```text
 \frac{x^2}{2} + \sqrt[3]{y}
@@ -117,22 +110,18 @@ e^{-t}\sin(\pi x)
 log_2(x)
 ```
 
-Greek commands (`\alpha`) and typed Unicode (`α`, `x²`, `√`) are normalized before evaluation, absolute-value bars become `abs(...)`, and `\sum` / `\prod` with finite bounds are expanded out. Inverse trig functions return radians.
-
 Titles and axis labels can contain math wrapped in `$…$`, e.g. `$e^{-y}\sin(x)$`. The LaTeX render compiles it for real. The fast renderer typesets it inline, with italic variables and raised exponents, and the legend under the graph uses Obsidian's MathJax.
-
-Your expression is saved as-is in the block's `function` field — compilation to PGFPlots or Octave happens at render time only.
 
 ## Style and sizing
 
-2D and ODE plots use a theme-aware line color by default (`auto`), with an optional grid (off by default) and custom line width (a number or a TikZ name such as `thick` or `very thick`). 3D and PDE surfaces default to a heat-colored mesh; the Style tab can switch them to wireframe or solid.
+2D and ODE plots use a theme-aware line color by default, with an optional grid (off by default) and custom line width (a number or a TikZ name such as `thick` or `very thick`). 3D and PDE surfaces default to a heat-colored mesh; the Style tab can switch them to wireframe or solid.
 
 Axis line width (0.5–4) and label text size (8–32 px) are set per graph in the Style tab.
 
 Two different size knobs, easy to confuse:
 
-- **LaTeX size** — the real width/height of the figure. Affects export quality and label proportions. Preset or custom, in the Size tab.
-- **Display scale** — how big the graph appears in Obsidian, 0.5× to 2.5×. Changed from the toolbar or by pinching, without recompiling anything.
+- **LaTeX size** the real width/height of the figure. Affects export quality and label proportions. Preset or custom, in the Size tab.
+- **Display scale** how big the graph appears in Obsidian, 0.5× to 2.5×. Changed from the toolbar or by pinching, without recompiling anything.
 
 ## Settings
 
@@ -150,63 +139,14 @@ Per-graph size lives in the builder (Size tab), not in plugin settings.
 
 ## How rendering works
 
-Normal graphs go through a built-in JavaScript sampler that draws SVG directly. That's the default path — fast, and no WASM compile on every edit.
+Normal graphs go through a built-in JavaScript sampler that draws SVG directly. That's the default path- fast, and no WASM compile on every edit.
 
-When a graph needs more than the fast path can do, TikZJax (bundled WebAssembly) compiles the generated PGFPlots; the error panel offers a **High quality render** button in those cases. Octave, if you enable it, samples numerically through `octave-cli` and feeds CSV data to PGFPlots — not required for everyday plotting. LuaLaTeX is a last-resort fallback for plots TikZJax can't compile.
+When a graph needs more than the fast path can do, TikZJax (bundled WebAssembly) compiles the generated PGFPlots; the error panel offers a **High quality render** button in those cases. Octave, if you enable it, samples numerically through `octave-cli` and feeds CSV data to PGFPlots not required for everyday plotting. LuaLaTeX is a last-resort fallback for plots TikZJax can't compile.
 
 ## Requirements
 
 - Obsidian Desktop
-- Node.js, only if building from source
-
-Optional: GNU Octave CLI (`octave-cli`), LuaLaTeX + Poppler for the fallbacks.
-
-## Troubleshooting
-
-**Graph too small** — open Edit → Size and pick Large or Full width, or just zoom with the toolbar / pinch.
-
-**Surface clipped** — widen the z range. For `z = x^2` on a wide x range, a narrow z range cuts most of the surface off.
-
-**TikZJax failed** — enable the LuaLaTeX fallback in Advanced settings if you have MacTeX or TeX Live installed.
-
-**Octave issues** — point the path at `octave-cli` (e.g. `/opt/homebrew/bin/octave-cli` on Apple Silicon), not the GUI app, and use **Test Octave** in settings.
-
-**Invalid block** — use **Edit Graph** or **Reset Block** on the error panel.
-
-Release process: [RELEASING.md](RELEASING.md)
-
-## Developing the UI
-
-The plugin's views can be rendered in a normal browser — no vault, no install step:
-
-```bash
-npm install
-npm run preview
-```
-
-Then open <http://localhost:5173>. The page mounts the *real* views (graph builder,
-rendered graph toolbar, settings tab) against mock data, loads the real
-`styles.css`, and hot-reloads on every edit to UI code or CSS.
-
-Pick a surface and a state from the toolbar (default / empty / long text / large
-dataset / loading / error), switch between the Obsidian light and dark themes, and
-resize the frame with the width presets. Anything that would normally hit Obsidian —
-inserting a block, saving a rotation, probing for Octave — is logged in the event
-console at the bottom instead of failing silently.
-
-The preview lives in [`src/preview/`](src/preview) and is configured by
-[`vite.preview.config.mts`](vite.preview.config.mts). It is development-only: the
-Obsidian bundle (`npm run build`) never includes it.
-
-Things that still need testing inside Obsidian: TikZJax/LuaLaTeX rendering, reading
-and writing graph blocks in notes, the CodeMirror inline editor, file/PNG export
-through the desktop app, and Octave.
-
-Type checking:
-
-```bash
-npm run typecheck:preview
-```
+- Optional: GNU Octave CLI (`octave-cli`), LuaLaTeX + Poppler for the fallbacks.
 
 ## License
 
