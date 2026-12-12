@@ -1,0 +1,19 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"types": [
+			"node",
+			"vite/client"
+		]
+	},
+	"include": [
+		"src/preview/**/*.ts",
+		"vite.preview.config.mts",
+		"src/**/*.ts"
+	],
+	"exclude": [
+		"node_modules"
+	]
+}

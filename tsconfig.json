@@ -23,6 +23,12 @@
 		]
 	},
 	"include": [
-		"**/*.ts"
+		"src/**/*.ts",
+		"tests/**/*.ts"
+	],
+	"exclude": [
+		"node_modules",
+		"src/preview",
+		"vite.preview.config.mts"
 	]
 }

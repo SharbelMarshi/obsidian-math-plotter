@@ -6,24 +6,11 @@
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
 		"build": "tsc -noEmit -skipLibCheck && node scripts/copy-tikzjax-assets.mjs && node scripts/verify-tikzjax-assets.mjs && node esbuild.config.mjs production",
+		"test": "node scripts/run-tests.mjs",
+		"preview": "vite --config vite.preview.config.mts",
+		"preview:build": "vite build --config vite.preview.config.mts",
+		"typecheck:preview": "tsc -noEmit -skipLibCheck -p tsconfig.preview.json",
 		"postinstall": "node scripts/copy-tikzjax-assets.mjs && node scripts/verify-tikzjax-assets.mjs",
-		"test:syntax": "esbuild scripts/test-graphSyntax.ts --bundle --platform=node --outfile=/tmp/test-graphSyntax.js && node /tmp/test-graphSyntax.js",
-		"test:preprocessor": "esbuild scripts/test-graphPreprocessor.ts --bundle --platform=node --outfile=/tmp/test-graphPreprocessor.js && node /tmp/test-graphPreprocessor.js",
-		"test:inline-editor": "esbuild scripts/test-inlineGraphEditor.ts --bundle --platform=node --outfile=/tmp/test-inlineGraphEditor.js && node /tmp/test-inlineGraphEditor.js",
-		"test:tick-labels": "esbuild scripts/test-tickLabels.ts --bundle --platform=node --outfile=/tmp/test-tickLabels.js && node /tmp/test-tickLabels.js",
-		"test:fast-svg": "esbuild scripts/test-fastSvgRender.ts --bundle --platform=node --outfile=/tmp/test-fastSvgRender.js && node /tmp/test-fastSvgRender.js",
-		"test:plot-style": "esbuild scripts/test-graphPlotStyle.ts --bundle --platform=node --outfile=/tmp/test-graphPlotStyle.js && node /tmp/test-graphPlotStyle.js",
-		"test:theme-colors": "esbuild scripts/test-graphThemeColors.ts --bundle --platform=node --outfile=/tmp/test-graphThemeColors.js && node /tmp/test-graphThemeColors.js",
-		"test:aspect": "esbuild scripts/test-graphAspectLayout.ts --bundle --platform=node --outfile=/tmp/test-graphAspectLayout.js && node /tmp/test-graphAspectLayout.js",
-		"test:display-scale": "esbuild scripts/test-displayScaleLayout.ts --bundle --platform=node --outfile=/tmp/test-displayScaleLayout.js && node /tmp/test-displayScaleLayout.js",
-		"test:grid": "esbuild scripts/test-graphGridStyle.ts --bundle --platform=node --outfile=/tmp/test-graphGridStyle.js && node /tmp/test-graphGridStyle.js",
-		"test:tikzjax": "esbuild scripts/test-tikzjaxSource.ts --bundle --platform=node --outfile=/tmp/test-tikzjaxSource.js && node /tmp/test-tikzjaxSource.js",
-		"test:tikzjax-paths": "esbuild scripts/test-tikzjaxPaths.ts --bundle --platform=node --outfile=/tmp/test-tikzjaxPaths.js && node /tmp/test-tikzjaxPaths.js",
-		"test:tikzjax-render": "esbuild scripts/test-tikzjaxRender.ts --bundle --platform=node --outfile=/tmp/test-tikzjaxRender.js && node /tmp/test-tikzjaxRender.js",
-		"test:expression": "esbuild scripts/test-expressionEngine.ts --bundle --platform=node --outfile=/tmp/test-expressionEngine.js && node /tmp/test-expressionEngine.js",
-		"test:octave-csv": "esbuild scripts/test-octaveCsv.ts --bundle --platform=node --outfile=/tmp/test-octaveCsv.js && node /tmp/test-octaveCsv.js",
-		"test:range": "esbuild scripts/test-graphRangeValidation.ts --bundle --platform=node --outfile=/tmp/test-graphRangeValidation.js && node /tmp/test-graphRangeValidation.js",
-		"test:labels": "esbuild scripts/test-mathLabelText.ts --bundle --platform=node --outfile=/tmp/test-mathLabelText.js && node /tmp/test-mathLabelText.js",
 		"release:check": "node scripts/verify-release.mjs",
 		"release:package": "node scripts/package-release.mjs"
 	},
@@ -31,13 +18,15 @@
 	"author": "Sharbel Marshi",
 	"license": "MIT",
 	"devDependencies": {
-		"@types/node": "^16.11.6",
+		"@types/node": "^20.14.0",
 		"esbuild": "0.13.12",
 		"obsidian": "latest",
 		"tslib": "2.3.1",
-		"typescript": "^5.0.0"
+		"typescript": "^5.0.0",
+		"vite": "^5.4.11"
 	},
 	"dependencies": {
+		"mathlive": "^0.111.4",
 		"node-tikzjax": "^1.0.5"
 	}
 }

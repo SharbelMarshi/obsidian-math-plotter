@@ -15,7 +15,7 @@ esbuild.build({
 	banner: {
 		js: banner,
 	},
-	entryPoints: ['main.ts'],
+	entryPoints: ['src/main.ts'],
 	bundle: true,
 	external: [
 		'obsidian',
@@ -41,5 +41,7 @@ esbuild.build({
 	logLevel: "info",
 	sourcemap: prod ? false : 'inline',
 	treeShaking: true,
+	// The math editor's KaTeX fonts ship inside main.js — no network fetches.
+	loader: { '.woff2': 'dataurl' },
 	outfile: 'main.js',
 }).catch(() => process.exit(1));

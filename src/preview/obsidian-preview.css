@@ -1,0 +1,252 @@
+/* ── Obsidian compatibility shim (preview only) ──────────────────────────────
+   Defines just the Obsidian CSS variables and base control styling that
+   styles.css actually depends on, for both the light and dark app themes.
+   This approximates Obsidian's look — it is not a copy of its stylesheet.
+   Variables audited from styles.css; keep this list in sync when the plugin
+   starts relying on a new one.
+   ───────────────────────────────────────────────────────────────────────── */
+
+body.theme-light {
+	--background-primary: #ffffff;
+	--background-primary-alt: #f5f6f8;
+	--background-secondary: #f2f3f5;
+	--background-secondary-alt: #e3e5e8;
+	--background-modifier-border: #ddddde;
+	--background-modifier-border-hover: #c9c9ca;
+	--background-modifier-hover: rgba(0, 0, 0, 0.045);
+	--background-modifier-active-hover: rgba(0, 0, 0, 0.08);
+	--background-modifier-error: rgba(224, 71, 71, 0.12);
+
+	--text-normal: #222222;
+	--text-muted: #5c5c5c;
+	--text-faint: #999999;
+	--text-on-accent: #ffffff;
+	--text-error: #c0392b;
+	--text-accent: #705dcf;
+
+	--interactive-accent: #7b6cd9;
+	--interactive-accent-hover: #6a5acd;
+	--interactive-normal: #f2f3f5;
+	--interactive-hover: #e9e9e9;
+
+	--color-red: #e05252;
+	--color-orange: #e08c3e;
+	--color-green: #4caf50;
+	--color-blue: #3b82f6;
+
+	color-scheme: light;
+}
+
+body.theme-dark {
+	--background-primary: #1e1e1e;
+	--background-primary-alt: #1a1a1a;
+	--background-secondary: #252525;
+	--background-secondary-alt: #161616;
+	--background-modifier-border: #3a3a3a;
+	--background-modifier-border-hover: #4a4a4a;
+	--background-modifier-hover: rgba(255, 255, 255, 0.075);
+	--background-modifier-active-hover: rgba(255, 255, 255, 0.12);
+	--background-modifier-error: rgba(230, 90, 90, 0.18);
+
+	--text-normal: #dcddde;
+	--text-muted: #9a9a9a;
+	--text-faint: #6b6b6b;
+	--text-on-accent: #ffffff;
+	--text-error: #ff6b6b;
+	--text-accent: #a48cf0;
+
+	--interactive-accent: #7b6cd9;
+	--interactive-accent-hover: #8b7ce8;
+	--interactive-normal: #2a2a2a;
+	--interactive-hover: #363636;
+
+	--color-red: #ff5a5a;
+	--color-orange: #e9973f;
+	--color-green: #4caf50;
+	--color-blue: #5b9cf8;
+
+	color-scheme: dark;
+}
+
+body {
+	/* Shared across both themes. */
+	--font-interface: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	--font-text: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	--font-monospace: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+	--font-ui-smaller: 12px;
+	--font-ui-small: 13px;
+
+	--radius-s: 4px;
+	--radius-m: 8px;
+	--radius-l: 12px;
+
+	--size-4-1: 4px;
+	--size-4-2: 8px;
+	--size-4-4: 16px;
+
+	font-family: var(--font-interface);
+	color: var(--text-normal);
+	background: var(--background-primary);
+}
+
+/* ── Base controls Obsidian styles for every plugin ──────────────────────── */
+
+.obsidian-surface button {
+	font-family: inherit;
+	font-size: var(--font-ui-small);
+	color: var(--text-normal);
+	background: var(--interactive-normal);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	padding: 5px 12px;
+	cursor: pointer;
+}
+
+.obsidian-surface button:hover:not(:disabled) {
+	background: var(--interactive-hover);
+}
+
+.obsidian-surface button:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.obsidian-surface button.mod-cta {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	border-color: transparent;
+}
+
+.obsidian-surface button.mod-cta:hover:not(:disabled) {
+	background: var(--interactive-accent-hover);
+}
+
+.obsidian-surface input[type='text'],
+.obsidian-surface input[type='number'],
+.obsidian-surface textarea,
+.obsidian-surface select {
+	font-family: inherit;
+	font-size: var(--font-ui-small);
+	color: var(--text-normal);
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	padding: 5px 8px;
+}
+
+.obsidian-surface input:focus,
+.obsidian-surface textarea:focus,
+.obsidian-surface select:focus {
+	outline: none;
+	border-color: var(--interactive-accent);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 30%, transparent);
+}
+
+/* Obsidian's toggle switch, reproduced for the settings-tab preview. */
+.obsidian-surface .checkbox-container {
+	position: relative;
+	display: inline-block;
+	width: 40px;
+	height: 22px;
+	border-radius: 11px;
+	background: var(--background-modifier-border);
+	cursor: pointer;
+	transition: background 120ms ease;
+	flex: 0 0 auto;
+}
+
+.obsidian-surface .checkbox-container::after {
+	content: '';
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: var(--background-primary);
+	transition: transform 120ms ease;
+}
+
+.obsidian-surface .checkbox-container.is-enabled {
+	background: var(--interactive-accent);
+}
+
+.obsidian-surface .checkbox-container.is-enabled::after {
+	transform: translateX(18px);
+}
+
+.obsidian-surface .checkbox-container.is-disabled {
+	opacity: 0.5;
+	pointer-events: none;
+}
+
+/* Obsidian's settings row layout. */
+.obsidian-surface .setting-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 12px 0;
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+.obsidian-surface .setting-item-info {
+	min-width: 0;
+}
+
+.obsidian-surface .setting-item-name {
+	font-size: var(--font-ui-small);
+	color: var(--text-normal);
+}
+
+.obsidian-surface .setting-item-description {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	line-height: 1.4;
+}
+
+.obsidian-surface .setting-item-control {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex: 0 0 auto;
+}
+
+/* ── Shell approximations for the surfaces the plugin renders into ───────── */
+
+/* Reading view — where the graph code block renders. */
+.obsidian-reading-view {
+	background: var(--background-primary);
+	padding: 24px 32px;
+	font-family: var(--font-text);
+	line-height: 1.6;
+}
+
+/* Modal — the graph builder. Mirrors Obsidian's `.modal-container > .modal`. */
+.obsidian-modal-container {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(0, 0, 0, 0.35);
+	padding: 24px;
+	min-height: 100%;
+}
+
+.obsidian-modal-container .modal {
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-l);
+	box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+	overflow: hidden;
+	max-width: 100%;
+}
+
+.obsidian-modal-container .modal-content {
+	padding: 0;
+}
+
+/* Settings tab pane. */
+.obsidian-settings-view {
+	background: var(--background-primary);
+	padding: 24px 28px;
+}

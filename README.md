@@ -21,28 +21,47 @@ Backgrounds are transparent, so graphs sit directly on the note.
 
 ## What's new
 
-The latest update is mostly about touching the graphs instead of re-opening the editor:
+- **TikZ-style figures.** Graphs now look like hand-written TikZ: Computer Modern type, stealth-arrow axes that run past the data, labels at the arrow tips, small ticks, π-multiples on the axis when a range uses `pi`, and very thick curves. Grids are off by default (turn them on in Appearance). **Dashed lines at x = / y =** adds gray guide lines, like `\draw[dashed,gray]`.
+- **Panels below, left or right.** Each expression after the first has a placement menu: *Same axes*, *Below*, *Right* or *Left*. Panels line up into one figure, so you can stack signals with shared x-axes or put a 2D curve next to a 3D surface.
+- **Implicit 3D surfaces.** `x^3 + y^3 + z^3 = 1`, `x^2 + y^2 + z^2 = 4` or a torus are drawn as shaded surfaces (marching tetrahedra).
+- **Complex functions in 3D.** Each complex row has its own view menu: *2D colour plot* (domain colouring) or a 3D surface of |f|, Re f or Im f, coloured by the argument. Put a 2D plot and a 3D surface side by side by placing the second one *Right* or *Below*.
+- **Colour cubes.** `E(x,y,z) = \sin(x)\cos(y) + z/5` paints the field on the three visible faces of its box, with a colour bar (jet by default), like MATLAB's slice plots. For measured data, click **+ Data file…** under the expressions and pick a CSV from your vault (columns x, y, z, value). Each file you add becomes another cube to the right; change a row's placement to *Below* to start a new row of cubes. Gridded data is interpolated and scattered data uses the nearest sample. You can set the colour range (values beyond it saturate) and the colour bar label, e.g. `$E\,(cm^2/s^2)$`. Place several cubes below or beside each other for a figure grid.
+- **ODE and PDE: equation + solution.** Pick the **ODE** or **PDE** tab, type the equation (`y'' + \omega^2 y = 0`, `u_t = k u_{xx}`), then the solution. Math Plotter checks the solution against the equation numerically and tells you if it doesn't satisfy it. Free constants become sliders. ODEs can show their direction field. PDE solutions u(x, t) plot as a surface over (x, t) or as snapshots at chosen times.
 
-- **Drag to rotate.** 3D surfaces can be orbited by dragging them. The view follows your pointer and the new angle is written back into the graph block when you release, so it survives reloads.
-- **Draggable points.** Press and drag a labeled point to move it — on 2D plots and on 3D plots (where it moves in the x/y plane). If a point is sitting where you want to grab the surface, hold Shift to rotate instead.
-- **Pinch to zoom.** A trackpad pinch or Ctrl+scroll over a graph changes its on-screen size, same as the toolbar zoom. Nothing recompiles.
-- **LaTeX input.** Expressions accept LaTeX now: `\frac{x^2}{2}`, `\sqrt[3]{x}`, Greek letters, `|x|`, floor/ceil brackets, `log_2(x)`, even finite `\sum` and `\prod`. Titles and axis labels can carry `$math$` too.
-- **More functions** than before: sec/csc/cot, inverse trig (in radians), inverse hyperbolics, floor, ceil, round, sign, mod, atan2, pow, log2, log10, factorial.
-- Axis line width and label text size are now adjustable per graph.
+- **One field, automatic detection.** Type any expression and Math Plotter works out what it is: `sin(x)` is a function, `x^2 + y^2 = 9` an implicit curve, `y < 2x + 1` a shaded region, `r = 1 + \cos(\theta)` a polar curve, `(\cos t, \sin t)` a parametric curve, `z = x y` a surface. Every other letter becomes a **parameter with a slider**.
+- **Inequalities.** `<`, `>`, `≤`, `≥` and chains like `-1 < y < \sin(x)` shade the region. Strict inequalities get a dashed boundary, non-strict ones a solid one.
+- **Complex numbers.** Use `i` anywhere. `f(z)` is drawn with domain colouring (hue = argument, brightness = modulus). A complex-valued `f(x)` shows Re as a solid line and Im as a dashed one.
+- **Slope fields.** `y' = x - y` draws the direction field. Every point you add becomes an initial condition with its own solution curve (RK4).
+- **Several expressions per graph**, each in its own colour, Desmos-style.
+- **Type math as math.** Expression fields are WYSIWYG math editors: `/` makes a fraction, `^` an exponent, `sqrt` a root, `pi`/`theta` turn into symbols, `<=` into ≤. What you see is stored as LaTeX in the graph block. (Powered by MathLive; its fonts are bundled, so nothing is downloaded.)
+- **LaTeX everywhere.** Equations, the legend, parameters and axis names are typeset with Obsidian's MathJax instead of plain text.
+- **Redesigned builder** with a live preview beside the form. Drag the preview to orbit 3D graphs.
+- **Correct axis labels.** *x* sits at the right end of the horizontal axis and *y* at the top of the vertical one. This fixes the swapped/rotated labels.
+- Sharper rendering: adaptive sampling that respects asymptotes, nicer automatic ranges, minor grid, matplotlib-style 3D box with shaded surfaces.
 
 ## What you can plot
 
-| Type | What you enter |
+| You type | You get |
 |------|----------------|
-| **2D function** | `y = f(x)` — e.g. `sin^2(x)` |
-| **3D surface** | `z = f(x, y)` — e.g. `x^2+y^2` |
-| **ODE** | An explicit solution you already have — e.g. `exp(-2*x)` for `y' = -2y` |
-| **PDE** | An explicit solution surface — e.g. `exp(-2*t)*sin(x)*sin(y)` with parameter `t` |
-| **Parametric 2D / 3D** | `x(t)`, `y(t)`, optional `z(t)` — full modal only |
-| **Data** | `(x, y)` pairs |
-| **Points** | Labeled points on top of any plot (Points tab in the modal) |
+| `sin(x)`, `y = x^2`, `f(x) = \frac{1}{x}` | 2D function |
+| `x = y^2`, `x^2 + y^2 = 9`, `\sin(x y) = 0.5` | Implicit curve |
+| `y < 4 - x^2`, `x^2 + y^2 \le 1`, `-1 < y < \sin x` | Shaded region (inequality) |
+| `r = 2\sin(3\theta)` | Polar curve |
+| `(\cos(3t), \sin(2t))`, `(\cos t, \sin t, t/5)` | Parametric 2D / 3D |
+| `(1, 2), (3, 4), (5, 3)` | Points / data |
+| `z = \sin(x)\cos(y)`, `x^2 - y^2` | 3D surface |
+| `(z^2 - 1)/(z^2 + 1)` | Complex domain colouring |
+| `\sqrt{x} + i\sin(x)` | Re/Im of a complex-valued function |
+| `y' = x - y` | Slope field + solutions through your points |
+| `x^3 + y^3 + z^3 = 1` | Implicit 3D surface |
+| `E(x,y,z) = x y + z` or a CSV data file | Colour cube with a colour bar |
+| ODE tab: `y'' + y = 0` with `y = A\cos(x) + B\sin(x)` | Checked solution, sliders for A, B |
+| PDE tab: `u_t = k u_{xx}` with `u(x,t) = e^{-kt}\sin x` | Surface over (x, t), or snapshots in time |
+| `a x^2 + b` | Any of the above, with sliders for `a`, `b` |
+| `V_{out} = \begin{cases} 4.5 & V_{in} \le 4.5 \\ (V_{in}+9)/3 & 4.5 < V_{in} < 9 \\ 6 & V_{in} \ge 9 \end{cases}` | Piecewise function, with your own variable names on the axes |
+| `y = x^2 \{0 \le x \le 3\}` | A curve drawn only on that interval (the **{ }** button on a row inserts one) |
 
-Math Plotter doesn't symbolically solve ODEs or PDEs — you plot a solution you already know. If you want numerical solving, enable the Octave engine in the settings tab.
+Math Plotter doesn't symbolically solve ODEs or PDEs. You give the equation and a solution, and it checks the solution with finite differences at 28 points before plotting. Slope fields are integrated numerically. For anything else, enable the Octave engine in the settings tab.
 
 ## Inserting a graph
 
@@ -58,7 +77,7 @@ Three ways to get one into a note:
 ```
 ````
 
-An inline builder appears in the note. **More Options** opens the full modal, with tabs for Equation, Ranges, Style, Size, and Points.
+An inline builder appears in the note: a single expression field that shows the typeset equation and its detected type as you type. **More options** opens the full builder. It has an expression list (Enter adds a row), parameter sliders, and collapsible Window, Points, Appearance and Size sections, with a live preview on the right.
 
 ## Working with a rendered graph
 
@@ -100,13 +119,13 @@ log_2(x)
 
 Greek commands (`\alpha`) and typed Unicode (`α`, `x²`, `√`) are normalized before evaluation, absolute-value bars become `abs(...)`, and `\sum` / `\prod` with finite bounds are expanded out. Inverse trig functions return radians.
 
-Titles and axis labels can contain math wrapped in `$…$`, e.g. `$e^{-y}\sin(x)$`. The LaTeX render compiles it for real; the fast preview approximates it with Unicode, so you'd see `e⁻ʸ sin(x)`.
+Titles and axis labels can contain math wrapped in `$…$`, e.g. `$e^{-y}\sin(x)$`. The LaTeX render compiles it for real. The fast renderer typesets it inline, with italic variables and raised exponents, and the legend under the graph uses Obsidian's MathJax.
 
 Your expression is saved as-is in the block's `function` field — compilation to PGFPlots or Octave happens at render time only.
 
 ## Style and sizing
 
-2D and ODE plots use a theme-aware line color by default (`auto`), with optional grid and custom line width. 3D and PDE surfaces default to a heat-colored mesh; the Style tab can switch them to wireframe or solid.
+2D and ODE plots use a theme-aware line color by default (`auto`), with an optional grid (off by default) and custom line width (a number or a TikZ name such as `thick` or `very thick`). 3D and PDE surfaces default to a heat-colored mesh; the Style tab can switch them to wireframe or solid.
 
 Axis line width (0.5–4) and label text size (8–32 px) are set per graph in the Style tab.
 
@@ -155,6 +174,39 @@ Optional: GNU Octave CLI (`octave-cli`), LuaLaTeX + Poppler for the fallbacks.
 **Invalid block** — use **Edit Graph** or **Reset Block** on the error panel.
 
 Release process: [RELEASING.md](RELEASING.md)
+
+## Developing the UI
+
+The plugin's views can be rendered in a normal browser — no vault, no install step:
+
+```bash
+npm install
+npm run preview
+```
+
+Then open <http://localhost:5173>. The page mounts the *real* views (graph builder,
+rendered graph toolbar, settings tab) against mock data, loads the real
+`styles.css`, and hot-reloads on every edit to UI code or CSS.
+
+Pick a surface and a state from the toolbar (default / empty / long text / large
+dataset / loading / error), switch between the Obsidian light and dark themes, and
+resize the frame with the width presets. Anything that would normally hit Obsidian —
+inserting a block, saving a rotation, probing for Octave — is logged in the event
+console at the bottom instead of failing silently.
+
+The preview lives in [`src/preview/`](src/preview) and is configured by
+[`vite.preview.config.mts`](vite.preview.config.mts). It is development-only: the
+Obsidian bundle (`npm run build`) never includes it.
+
+Things that still need testing inside Obsidian: TikZJax/LuaLaTeX rendering, reading
+and writing graph blocks in notes, the CodeMirror inline editor, file/PNG export
+through the desktop app, and Octave.
+
+Type checking:
+
+```bash
+npm run typecheck:preview
+```
 
 ## License
 

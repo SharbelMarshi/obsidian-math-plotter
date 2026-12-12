@@ -1,0 +1,322 @@
+/* ── Preview shell chrome ────────────────────────────────────────────────────
+   Deliberately plain so it never competes with the plugin UI under evaluation.
+   Preview-only: none of this ships with the Obsidian plugin.
+   ───────────────────────────────────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	height: 100%;
+}
+
+body {
+	margin: 0;
+	overflow: hidden;
+}
+
+#preview-root {
+	display: flex;
+	flex-direction: column;
+	height: 100vh;
+}
+
+/* ── Toolbar ─────────────────────────────────────────────────────────────── */
+
+.preview-toolbar {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	flex-wrap: wrap;
+	padding: 10px 16px;
+	background: var(--background-secondary);
+	border-bottom: 1px solid var(--background-modifier-border);
+	font-size: 12px;
+}
+
+.preview-brand {
+	font-weight: 650;
+	letter-spacing: -0.01em;
+	color: var(--text-normal);
+	margin-right: 4px;
+}
+
+.preview-brand small {
+	display: block;
+	font-weight: 400;
+	color: var(--text-faint);
+	font-size: 10px;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+}
+
+.preview-control {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--text-muted);
+}
+
+.preview-control label {
+	white-space: nowrap;
+}
+
+.preview-control select {
+	font-family: inherit;
+	font-size: 12px;
+	color: var(--text-normal);
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	padding: 4px 6px;
+	max-width: 240px;
+}
+
+.preview-spacer {
+	flex: 1 1 auto;
+}
+
+.preview-btn {
+	font-family: inherit;
+	font-size: 12px;
+	color: var(--text-normal);
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	padding: 4px 10px;
+	cursor: pointer;
+}
+
+.preview-btn:hover {
+	background: var(--background-modifier-hover);
+}
+
+.preview-btn.is-active {
+	background: var(--interactive-accent);
+	border-color: transparent;
+	color: var(--text-on-accent);
+}
+
+.preview-viewport-presets {
+	display: flex;
+	gap: 4px;
+}
+
+/* ── Stage ───────────────────────────────────────────────────────────────── */
+
+.preview-body {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.preview-stage {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: auto;
+	background:
+		repeating-conic-gradient(
+			var(--background-secondary-alt) 0% 25%,
+			var(--background-secondary) 0% 50%
+		) 50% / 20px 20px;
+	display: flex;
+	justify-content: center;
+	padding: 0;
+}
+
+.preview-frame {
+	position: relative;
+	width: 100%;
+	max-width: 100%;
+	min-height: 100%;
+	background: var(--background-primary);
+	border-left: 1px solid var(--background-modifier-border);
+	border-right: 1px solid var(--background-modifier-border);
+	transition: max-width 140ms ease;
+}
+
+.preview-frame-label {
+	position: sticky;
+	top: 0;
+	z-index: 3;
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 5px 12px;
+	font-size: 11px;
+	color: var(--text-faint);
+	background: var(--background-secondary);
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.preview-mount {
+	min-height: 0;
+}
+
+/* ── Event console ───────────────────────────────────────────────────────── */
+
+.preview-console {
+	flex: 0 0 auto;
+	display: flex;
+	flex-direction: column;
+	max-height: 190px;
+	background: var(--background-secondary);
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+.preview-console.is-collapsed .preview-console-log {
+	display: none;
+}
+
+.preview-console-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 6px 14px;
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--text-faint);
+	cursor: pointer;
+	user-select: none;
+}
+
+.preview-console-log {
+	overflow: auto;
+	padding: 4px 14px 10px;
+	font-family: var(--font-monospace);
+	font-size: 11.5px;
+	line-height: 1.6;
+}
+
+.preview-console-empty {
+	color: var(--text-faint);
+	font-style: italic;
+}
+
+.preview-log-row {
+	display: flex;
+	gap: 8px;
+	color: var(--text-muted);
+}
+
+.preview-log-time {
+	color: var(--text-faint);
+	flex: 0 0 auto;
+}
+
+.preview-log-kind {
+	flex: 0 0 96px;
+	text-transform: uppercase;
+	font-size: 10px;
+	letter-spacing: 0.05em;
+	padding-top: 1px;
+}
+
+.preview-log-row[data-kind='notice'] .preview-log-kind { color: var(--color-blue); }
+.preview-log-row[data-kind='menu'] .preview-log-kind { color: var(--text-faint); }
+.preview-log-row[data-kind='action'] .preview-log-kind { color: var(--color-green); }
+.preview-log-row[data-kind='obsidian-only'] .preview-log-kind { color: var(--color-orange); }
+.preview-log-row[data-kind='error'] .preview-log-kind { color: var(--color-red); }
+
+.preview-log-msg {
+	color: var(--text-normal);
+	word-break: break-word;
+	min-width: 0;
+}
+
+/* ── Notices (Obsidian `Notice` stand-in) ────────────────────────────────── */
+
+.preview-notice-container {
+	position: fixed;
+	top: 16px;
+	right: 16px;
+	z-index: 100;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	pointer-events: none;
+}
+
+.preview-notice {
+	max-width: 320px;
+	padding: 10px 14px;
+	border-radius: var(--radius-m);
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+	color: var(--text-normal);
+	font-size: 13px;
+	line-height: 1.4;
+	opacity: 1;
+	transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.preview-notice.is-leaving {
+	opacity: 0;
+	transform: translateX(8px);
+}
+
+/* ── Menus (Obsidian `Menu` stand-in) ───────────────────────────────────── */
+
+.preview-menu {
+	position: fixed;
+	z-index: 120;
+	min-width: 160px;
+	padding: 4px;
+	border-radius: var(--radius-m);
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+	display: flex;
+	flex-direction: column;
+}
+
+.preview-menu-item {
+	appearance: none;
+	text-align: left;
+	font-family: inherit;
+	font-size: 13px;
+	color: var(--text-normal);
+	background: transparent;
+	border: none;
+	border-radius: var(--radius-s);
+	padding: 6px 10px 6px 24px;
+	cursor: pointer;
+	position: relative;
+}
+
+.preview-menu-item:hover {
+	background: var(--background-modifier-hover);
+}
+
+.preview-menu-item.is-checked::before {
+	content: '✓';
+	position: absolute;
+	left: 8px;
+	color: var(--interactive-accent);
+}
+
+/* ── Scenario notes ─────────────────────────────────────────────────────── */
+
+.preview-note {
+	margin: 0;
+	padding: 10px 14px;
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--text-muted);
+	background: var(--background-secondary);
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.preview-note code {
+	font-family: var(--font-monospace);
+	font-size: 11px;
+	color: var(--text-normal);
+}

@@ -36,6 +36,7 @@ The repo root must contain:
 
    ```bash
    npm run build
+   npm test
    npm run release:check
    npm run release:package
    ```
@@ -96,3 +97,22 @@ Obsidian’s community installer downloads only `main.js`, `manifest.json`, and 
 - **TikZ / HQ rendering** requires TikZJax assets. For manual installs, use `math-plotter-full.zip` or build from source (`npm install && npm run build`).
 
 If you need full TikZ support for community-plugin users without a manual build step, bundle or fetch assets at runtime in a future release.
+
+## Project layout
+
+```
+src/
+  main.ts       plugin entry point
+  obsidian/     everything that talks to Obsidian: code-block processor, builder modal,
+                inline builder, editor extension, settings tab
+  ui/           Obsidian-independent views: graph builder panel, graph view, math input
+  math/         expression parser, analysis, compiler, LaTeX output (legacy/ = old evaluator)
+  plot/         fast SVG renderer (2D, 3D, complex)
+  spec/         the graph block JSON format and its defaults
+  tikz/         TikZ/pgfplots output and the TikZJax renderer (syntax/ = graph syntax)
+  render/       render pipeline shared by both renderers
+  octave/, sampler/   optional numeric back ends
+  preview/      browser preview of the UI (npm run preview), not shipped
+tests/          *.test.ts, run with npm test (npm test -- --all adds the slow LaTeX renders)
+scripts/        build, asset and release helpers
+```

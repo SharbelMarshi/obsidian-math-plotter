@@ -1,12 +1,7 @@
-/* ── Math Plotter design system ─────────────────────────────────────────────
-   Theme-aware glass styles. All colors use Obsidian CSS variables.
-   ───────────────────────────────────────────────────────────────────────── */
-
 .mathgraph-processor-root {
 	margin: 0;
 }
 
-/* Inline builder host: never inherit card/glass chrome from processor root */
 .mathgraph-processor-root.mathgraph-inline-builder-wrapper,
 .mathgraph-inline-builder-wrapper,
 .mathgraph-processor-root.mathgraph-inline-builder-wrapper.mathgraph-ui-glass,
@@ -31,8 +26,6 @@
 	margin: 0.6em 0;
 }
 
-/* ── Shared glass surface mixin (applied via class selectors below) ───────── */
-
 .mathgraph-ui-glass .mathgraph-section,
 .mathgraph-ui-glass .mathgraph-error-box,
 .mathgraph-ui-glass .mathgraph-settings-section {
@@ -53,7 +46,6 @@
 	}
 }
 
-/* Native Obsidian: flat cards, no blur (builder UI only) */
 .mathgraph-ui-native .mathgraph-section,
 .mathgraph-ui-native .mathgraph-error-box,
 .mathgraph-ui-native .mathgraph-settings-section {
@@ -65,18 +57,20 @@
 
 /* ── Modal (compact graph builder) ────────────────────────────────────────── */
 
-.modal-container.mathgraph-modal-container .modal {
-	width: min(680px, 92vw);
-	max-width: 92vw;
-	height: min(640px, 84vh);
-	max-height: 84vh;
+.modal-container.mathgraph-modal-container .modal,
+.modal.mathgraph-builder-modal {
+	width: min(900px, 94vw);
+	max-width: 94vw;
+	height: min(680px, 86vh);
+	max-height: 86vh;
 	border-radius: 16px;
 	overflow: hidden;
 	padding: 0;
 	box-sizing: border-box;
 }
 
-.modal-container.mathgraph-modal-container .modal-content {
+.modal-container.mathgraph-modal-container .modal-content,
+.modal.mathgraph-builder-modal .modal-content {
 	width: 100%;
 	max-width: 100%;
 	padding: 0;
@@ -89,8 +83,8 @@
 	flex-direction: column;
 	width: 100%;
 	max-width: 100%;
-	height: min(640px, 84vh);
-	max-height: 84vh;
+	height: min(680px, 86vh);
+	max-height: 86vh;
 	overflow: hidden;
 	box-sizing: border-box;
 	background: var(--background-primary);
@@ -325,8 +319,6 @@
 	width: 100%;
 }
 
-/* Ranges — every axis on a single wrapping line */
-
 .mathgraph-ranges-line {
 	display: flex;
 	flex-wrap: wrap;
@@ -481,11 +473,6 @@
 	gap: 2px;
 }
 
-/* Compact +/− stepper — one segmented control: [−][value][+].
-   Child selectors are intentionally ≥3 classes so they outrank the generic
-   `.mathgraph-modal input[type='text']` / `.mathgraph-inline-builder input`
-   field styling that would otherwise re-add borders and radius inside. */
-
 .mathgraph-stepper {
 	display: inline-flex;
 	align-items: stretch;
@@ -586,12 +573,6 @@
 }
 
 @media (max-width: 720px) {
-	.modal-container.mathgraph-modal-container .modal,
-	.mathgraph-modal-shell {
-		width: min(680px, 92vw);
-		max-width: 92vw;
-	}
-
 	.mathgraph-form-grid {
 		grid-template-columns: 1fr;
 	}
@@ -1595,4 +1576,951 @@
 
 .markdown-source-view.mod-cm6 .cm-embed-block.mathgraph-hidden-embed {
 	display: none;
+}
+
+/* ── Graph builder v2: expression list + live preview ─────────────────────── */
+
+.mathgraph-modal-shell.mg-builder {
+	/* Lay out against the dialog's own width, not the window's. */
+	container-type: inline-size;
+	container-name: mg-builder;
+}
+
+.mg-builder .mg-builder-body {
+	flex: 1 1 auto;
+	min-height: 0;
+	display: grid;
+	grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+	overflow: hidden;
+}
+
+.mg-builder .mg-builder-form {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 18px 20px 24px;
+	border-right: 1px solid var(--background-modifier-border);
+}
+
+.mg-builder .mg-builder-preview {
+	min-width: 0;
+	min-height: 0;
+	padding: 18px 20px;
+	display: flex;
+	flex-direction: column;
+	background: var(--background-secondary);
+	overflow: auto;
+}
+
+.mg-preview-card {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	position: sticky;
+	top: 0;
+}
+
+.mg-preview-frame {
+	border-radius: 12px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	padding: 8px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 180px;
+}
+
+.mg-preview-frame.is-empty .mg-preview-image {
+	display: none;
+}
+
+.mg-preview-frame.is-empty::before {
+	content: "∿";
+	font-size: 64px;
+	color: var(--text-faint);
+	opacity: 0.4;
+}
+
+.mg-preview-image {
+	display: block;
+	max-width: 100%;
+	max-height: 300px;
+	height: auto;
+	user-select: none;
+	touch-action: none;
+}
+
+.mg-preview-status {
+	font-size: 0.8em;
+	color: var(--text-muted);
+	text-align: center;
+	min-height: 1.3em;
+}
+
+/* sections */
+
+.mg-section.is-hidden {
+	display: none;
+}
+
+.mg-section-head {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+.mg-section-title,
+.mg-collapsible-title {
+	font-size: 0.78em;
+	font-weight: 650;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--text-muted);
+}
+
+.mg-collapsible {
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 10px;
+	background: var(--background-primary);
+}
+
+.mg-collapsible > summary {
+	list-style: none;
+	cursor: pointer;
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	padding: 10px 14px;
+	user-select: none;
+}
+
+.mg-collapsible > summary::-webkit-details-marker {
+	display: none;
+}
+
+.mg-collapsible > summary::before {
+	content: "›";
+	display: inline-block;
+	width: 10px;
+	color: var(--text-faint);
+	transition: transform 120ms ease;
+}
+
+.mg-collapsible[open] > summary::before {
+	transform: rotate(90deg);
+}
+
+.mg-collapsible-body {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 2px 14px 14px;
+}
+
+/* fields */
+
+.mg-field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.mg-field.mg-inline-field {
+	flex-direction: row;
+	align-items: center;
+	gap: 10px;
+}
+
+.mg-field-label {
+	font-size: 0.78em;
+	color: var(--text-muted);
+}
+
+.mg-builder .mg-input,
+.mg-builder .mg-select {
+	width: 100%;
+	min-width: 0;
+	box-sizing: border-box;
+}
+
+.mg-builder .mg-short-input {
+	width: 90px;
+}
+
+.mg-grid-2,
+.mg-grid-3 {
+	display: grid;
+	gap: 10px 12px;
+}
+
+.mg-grid-2 {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mg-grid-3 {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.mg-ghost-button {
+	align-self: flex-start;
+	background: transparent !important;
+	box-shadow: none !important;
+	border: 1px dashed var(--background-modifier-border) !important;
+	color: var(--text-muted);
+	font-size: 0.82em;
+	padding: 4px 12px;
+	border-radius: 8px;
+	cursor: pointer;
+}
+
+.mg-ghost-button:hover {
+	color: var(--text-accent);
+	border-color: var(--interactive-accent) !important;
+}
+
+.mg-icon-button {
+	flex: 0 0 auto;
+	width: 26px;
+	height: 26px;
+	padding: 0 !important;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: transparent !important;
+	box-shadow: none !important;
+	border: none !important;
+	color: var(--text-faint);
+	font-size: 18px;
+	line-height: 1;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.mg-icon-button:hover {
+	color: var(--text-error);
+	background: var(--background-modifier-hover) !important;
+}
+
+/* toggles */
+
+.mg-toggle-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 18px;
+}
+
+.mg-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	cursor: pointer;
+	font-size: 0.85em;
+	color: var(--text-normal);
+}
+
+.mg-toggle input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.mg-toggle-track {
+	position: relative;
+	width: 30px;
+	height: 17px;
+	border-radius: 999px;
+	background: var(--background-modifier-border);
+	transition: background 120ms ease;
+}
+
+.mg-toggle-track::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 13px;
+	height: 13px;
+	border-radius: 50%;
+	background: var(--background-primary);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+	transition: transform 120ms ease;
+}
+
+.mg-toggle input:checked + .mg-toggle-track {
+	background: var(--interactive-accent);
+}
+
+.mg-toggle input:checked + .mg-toggle-track::after {
+	transform: translateX(13px);
+}
+
+.mg-toggle input:focus-visible + .mg-toggle-track {
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: 2px;
+}
+
+/* expression list */
+
+.mg-expr-list {
+	display: flex;
+	flex-direction: column;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 12px;
+	overflow: hidden;
+	background: var(--background-primary);
+}
+
+.mg-expr-row {
+	padding: 8px 8px 8px 10px;
+	border-bottom: 1px solid var(--background-modifier-border);
+	transition: background 120ms ease;
+}
+
+.mg-expr-row:last-child {
+	border-bottom: none;
+}
+
+.mg-expr-row:focus-within {
+	background: var(--background-primary-alt, var(--background-secondary));
+	box-shadow: inset 3px 0 0 var(--interactive-accent);
+}
+
+.mg-expr-line {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.mg-builder input[type="color"].mg-expr-swatch {
+	flex: 0 0 auto;
+	width: 18px;
+	min-width: 18px;
+	height: 18px;
+	margin-top: 9px;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	overflow: hidden;
+	cursor: pointer;
+	background: none;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.mg-builder input[type="color"].mg-expr-swatch::-webkit-color-swatch-wrapper {
+	padding: 0 !important;
+}
+
+.mg-builder input[type="color"].mg-expr-swatch::-webkit-color-swatch {
+	border: none !important;
+	border-radius: 50% !important;
+}
+
+.mg-builder input[type="color"].mg-expr-swatch::-moz-color-swatch {
+	border: none !important;
+	border-radius: 50% !important;
+}
+
+.mg-expr-field {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+math-field.mg-math-field {
+	display: block;
+	width: 100%;
+	min-height: 32px;
+	padding: 3px 4px;
+	border: none;
+	border-radius: 6px;
+	outline: none;
+	background: transparent;
+	color: var(--text-normal);
+	font-size: 1.12em;
+	--caret-color: var(--interactive-accent);
+	--selection-background-color: var(--text-selection);
+	--selection-color: var(--text-normal);
+	--contains-highlight-background-color: var(--background-modifier-hover);
+	--smart-fence-color: var(--text-faint);
+	--placeholder-color: var(--text-faint);
+	--placeholder-opacity: 1;
+	--primary-color: var(--interactive-accent);
+	--text-font-family: var(--font-interface);
+}
+
+math-field.mg-math-field:focus,
+math-field.mg-math-field:focus-within {
+	outline: none;
+}
+
+math-field.mg-math-field::part(menu-toggle),
+math-field.mg-math-field::part(virtual-keyboard-toggle) {
+	display: none;
+}
+
+math-field.mg-math-field::part(content) {
+	padding: 2px 0;
+}
+
+.mg-expr-meta {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0 6px 0 30px;
+}
+
+.mg-expr-row.is-empty .mg-expr-meta {
+	display: none;
+}
+
+.mg-expr-note {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-size: 0.8em;
+	color: var(--text-error);
+}
+
+.mg-expr-meta .mg-kind-badge {
+	margin-left: auto;
+	font-size: 0.68em;
+}
+
+.mg-expr-row.is-error {
+	box-shadow: inset 3px 0 0 var(--text-error);
+}
+
+.mg-kind-badge {
+	flex: 0 0 auto;
+	font-size: 0.7em;
+	color: var(--text-muted);
+	background: var(--background-modifier-hover);
+	border-radius: 999px;
+	padding: 2px 8px;
+	white-space: nowrap;
+}
+
+.mg-kind-badge:empty {
+	display: none;
+}
+
+.mg-expr-actions {
+	margin-top: 8px;
+}
+
+.mg-examples {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin-top: 10px;
+}
+
+.mg-examples-label {
+	font-size: 0.74em;
+	color: var(--text-faint);
+	margin-right: 2px;
+}
+
+.mg-builder button.mg-example-chip {
+	font-size: 0.74em;
+	padding: 2px 9px;
+	height: auto;
+	border-radius: 999px;
+	background: var(--background-secondary) !important;
+	border: 1px solid var(--background-modifier-border) !important;
+	box-shadow: none !important;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+.mg-builder button.mg-example-chip:hover {
+	color: var(--text-accent);
+	border-color: var(--interactive-accent) !important;
+}
+
+/* parameter sliders */
+
+.mg-params-section {
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 12px;
+	padding: 10px 14px;
+	background: var(--background-primary);
+}
+
+.mg-param-row {
+	display: grid;
+	grid-template-columns: auto 64px 48px minmax(60px, 1fr) 48px;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 0;
+}
+
+.mg-param-name {
+	min-width: 28px;
+	white-space: nowrap;
+}
+
+.mg-builder .mg-param-value,
+.mg-builder .mg-param-bound {
+	width: 100%;
+	min-width: 0;
+	box-sizing: border-box;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+
+.mg-builder .mg-param-bound {
+	font-size: 0.78em;
+	color: var(--text-muted);
+}
+
+.mg-param-slider {
+	width: 100%;
+	accent-color: var(--interactive-accent);
+}
+
+/* ranges */
+
+.mg-range-grid {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.mg-range-row {
+	display: grid;
+	grid-template-columns: 44px minmax(0, 1fr) auto minmax(0, 1fr);
+	align-items: center;
+	gap: 8px;
+}
+
+.mg-range-name {
+	text-align: right;
+	color: var(--text-muted);
+}
+
+.mg-range-sep {
+	font-size: 0.78em;
+	color: var(--text-faint);
+}
+
+/* points */
+
+.mg-point-list {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.mg-point-row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.mg-point-row .mg-input {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.mg-point-row .mg-pt-label {
+	flex: 1.4 1 0;
+}
+
+.mg-builder input[type="checkbox"] {
+	width: auto;
+}
+
+.mg-pt-coords {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 0.74em;
+	color: var(--text-muted);
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+@container mg-builder (max-width: 820px) {
+	.mg-builder .mg-builder-body {
+		display: flex;
+		flex-direction: column;
+		overflow-y: auto;
+	}
+
+	.mg-builder .mg-builder-preview,
+	.mg-builder .mg-builder-form {
+		flex: 0 0 auto;
+		min-height: auto;
+	}
+
+	.mg-builder .mg-builder-preview {
+		order: -1;
+		padding: 12px 16px;
+		border-bottom: 1px solid var(--background-modifier-border);
+		overflow: visible;
+	}
+
+	.mg-builder .mg-builder-form {
+		border-right: none;
+		overflow: visible;
+		padding: 14px 16px 20px;
+	}
+
+	.mg-builder .mg-preview-card {
+		position: static;
+	}
+
+	.mg-builder .mg-preview-frame {
+		min-height: 120px;
+	}
+
+	.mg-builder .mg-preview-image {
+		max-height: 210px;
+	}
+}
+
+@container mg-builder (max-width: 520px) {
+	.mg-builder .mg-grid-2,
+	.mg-builder .mg-grid-3 {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.mg-builder .mg-param-row {
+		grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	.mg-builder .mg-param-row .mg-param-bound {
+		display: none;
+	}
+}
+
+/* ── Equation legend under rendered graphs ────────────────────────────────── */
+
+.mathgraph-legend {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 6px 18px;
+	margin: 6px auto 2px;
+	font-size: 0.92em;
+	color: var(--text-normal);
+}
+
+.mathgraph-legend-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.mathgraph-legend-swatch {
+	flex: 0 0 auto;
+	width: 16px;
+	height: 3px;
+	border-radius: 2px;
+}
+
+.mathgraph-legend-math {
+	min-width: 0;
+	overflow-x: auto;
+}
+
+.mathgraph-legend-math mjx-container {
+	margin: 0 !important;
+}
+
+.mathgraph-legend-params {
+	color: var(--text-muted);
+	font-size: 0.9em;
+}
+
+.mathgraph-math-fallback {
+	font-family: var(--font-monospace);
+	font-size: 0.9em;
+	color: var(--text-muted);
+}
+
+/* ── Inline builder: detected expression preview ─────────────────────────── */
+
+.mathgraph-inline-detected {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 26px;
+	margin-top: 4px;
+}
+
+.mathgraph-inline-detected.is-empty {
+	display: none;
+}
+
+.mathgraph-inline-detected-math {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow-x: auto;
+}
+
+.mathgraph-inline-detected-math mjx-container {
+	margin: 0 !important;
+}
+
+.mathgraph-inline-builder .mg-expr-error {
+	font-size: 0.8em;
+	color: var(--text-error);
+}
+
+.mathgraph-inline-builder .mg-kind-badge {
+	flex: 0 0 auto;
+	font-size: 0.72em;
+	color: var(--text-muted);
+	background: var(--background-modifier-hover);
+	border-radius: 999px;
+	padding: 2px 8px;
+	white-space: nowrap;
+}
+
+.mathgraph-inline-builder .mg-kind-badge:empty {
+	display: none;
+}
+
+.mathgraph-inline-expr-box {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--input-radius, 6px);
+	background: var(--background-primary);
+	padding: 2px 8px;
+}
+
+.mathgraph-inline-expr-box:focus-within {
+	border-color: var(--interactive-accent);
+	box-shadow: 0 0 0 2px var(--background-modifier-border-focus, transparent);
+}
+
+.mathgraph-inline-expr-box .mg-math-field {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.mg-builder .mg-domain-button {
+	font-family: var(--font-monospace);
+	font-size: 12px;
+	letter-spacing: -0.04em;
+	color: var(--text-faint);
+}
+
+.mg-builder .mg-domain-button:hover {
+	color: var(--text-accent);
+}
+
+.mg-builder .mg-domain-button.is-hidden,
+.mg-expr-row.is-empty .mg-domain-button,
+.mg-expr-row.is-error .mg-domain-button {
+	display: none;
+}
+
+/* ── Plot / ODE / PDE mode, equation field, placement ─────────────────── */
+
+.mg-mode-section {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.mg-mode-tabs {
+	display: inline-flex;
+	align-self: flex-start;
+	padding: 2px;
+	gap: 2px;
+	border-radius: 8px;
+	background: var(--background-modifier-hover);
+}
+
+.mg-builder button.mg-mode-tab {
+	padding: 3px 14px;
+	height: auto;
+	font-size: 0.82em;
+	border: none;
+	border-radius: 6px;
+	box-shadow: none;
+	background: transparent;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+.mg-builder button.mg-mode-tab:hover {
+	color: var(--text-normal);
+}
+
+.mg-builder button.mg-mode-tab.is-active {
+	background: var(--background-primary);
+	color: var(--text-normal);
+	font-weight: 600;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.mg-equation-field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 6px 8px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+}
+
+.mg-diffeq-status {
+	font-size: 0.8em;
+	color: var(--text-muted);
+}
+
+.mg-diffeq-status:empty {
+	display: none;
+}
+
+.mg-diffeq-status.is-ok {
+	color: var(--color-green, #2e9e4f);
+}
+
+.mg-diffeq-status.is-error {
+	color: var(--text-error);
+}
+
+.mg-diffeq-hint {
+	font-size: 0.75em;
+	color: var(--text-faint);
+}
+
+.mg-diffeq-options:empty {
+	display: none;
+}
+
+.mg-builder select.mg-placement-select {
+	flex: 0 0 auto;
+	width: auto;
+	max-width: 118px;
+	height: 26px;
+	margin-top: 4px;
+	padding: 0 22px 0 6px;
+	font-size: 0.75em;
+	color: var(--text-muted);
+}
+
+.mg-builder select.mg-placement-select.is-hidden {
+	display: none;
+}
+
+/* Per-expression complex view (2D colour plot or 3D surface). */
+.mg-builder select.mg-complex-view-select {
+	flex: 0 0 auto;
+	width: auto;
+	height: 24px;
+	padding: 0 22px 0 6px;
+	font-size: 0.72em;
+	color: var(--text-muted);
+}
+
+.mg-builder select.mg-complex-view-select.is-hidden {
+	display: none;
+}
+
+/* Fields that span the whole row of a two-column grid. */
+.mg-builder .mg-field.mg-field-wide {
+	grid-column: 1 / -1;
+}
+
+/* Data file in use (colour cube), shown under the expression list. */
+.mg-builder .mg-data-chip {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 8px;
+	padding: 6px 8px 6px 12px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 10px;
+	background: var(--background-secondary);
+	font-size: 0.85em;
+}
+
+.mg-builder .mg-data-chip.is-hidden {
+	display: none;
+}
+
+.mg-builder .mg-data-chip-label {
+	color: var(--text-muted);
+	font-size: 0.85em;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.mg-builder .mg-data-chip-path {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-family: var(--font-monospace);
+	unicode-bidi: plaintext;
+}
+
+.mg-builder .mg-data-chip-label {
+	white-space: nowrap;
+}
+
+.mg-builder .mg-data-chip-button {
+	flex: 0 0 auto;
+	height: 24px;
+	padding: 0 10px;
+	font-size: 0.9em;
+}
+
+.mg-builder .mg-expr-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+/* A row's own data file sits between its formula line and its badge. */
+.mg-builder .mg-row-data {
+	margin: 2px 6px 4px 30px;
+	padding: 4px 6px 4px 10px;
+}
+
+/*
+ * Builder dialog height: the dialog owns the height; its content and the shell fill
+ * what is left after anything Obsidian puts above them (header, close-button row),
+ * so the footer buttons are never pushed past the bottom edge and clipped.
+ */
+.modal.mathgraph-builder-modal {
+	display: flex;
+	flex-direction: column;
+}
+
+.modal.mathgraph-builder-modal > .modal-header:empty,
+.modal.mathgraph-builder-modal > .modal-title:empty {
+	display: none;
+}
+
+.modal.mathgraph-builder-modal .modal-content {
+	flex: 1 1 auto;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+}
+
+.modal.mathgraph-builder-modal .mathgraph-modal-shell {
+	flex: 1 1 auto;
+	height: auto;
+	max-height: none;
+	min-height: 0;
+}
+
+.mathgraph-modal-footer {
+	padding: 12px 20px 14px;
+	align-items: center;
 }
